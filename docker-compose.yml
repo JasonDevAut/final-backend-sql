@@ -1,0 +1,46 @@
+# Levanta SQL Server y carga la base CoworkingReservas ejecutando los scripts en orden.
+# Requiere MSSQL_SA_PASSWORD en .env (ver .env.example).
+#
+# Uso:
+#   docker compose up -d        # levanta SQL Server y corre los scripts una vez
+#   docker compose logs -f init # ver el avance de la carga
+#   docker compose down         # detiene los contenedores (conserva los datos)
+#   docker compose down -v      # elimina también los datos (carga desde cero)
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: coworking-bbdd-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Definir MSSQL_SA_PASSWORD en .env}
+    ports:
+      - "${SQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b > /dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: coworking-bbdd-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Definir MSSQL_SA_PASSWORD en .env}
+    # La contraseña se toma de la variable de entorno del contenedor y no aparece en la línea de comandos del host.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -b
+        -i /scripts/01_ddl_tablas.sql,/scripts/02_ddl_indices.sql,/scripts/03_ddl_sp_registrar_reserva.sql,/scripts/04_dml_carga_inicial.sql
+    volumes:
+      - ./scripts:/scripts:ro
+    restart: "no"
+
+volumes:
+  sqlserver-data:
