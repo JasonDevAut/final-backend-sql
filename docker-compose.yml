@@ -14,7 +14,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Definir MSSQL_SA_PASSWORD en .env}
     ports:
-      - "${SQL_PORT:-1433}:1433"
+      - "${SQL_PORT:-1443}:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
     healthcheck:

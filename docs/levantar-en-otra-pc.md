@@ -9,7 +9,7 @@ Pasos para tener SQL Server con la base `CoworkingReservas` lista, desde cero, u
   - Linux o WSL: Docker Engine. Comprueba con `docker version`.
 - **Git**, para clonar el repositorio.
 - Al menos **2 GB de RAM libres** para SQL Server.
-- Puerto **1433** libre en la máquina. Si ya tienes otro SQL Server o el proyecto `coworking-api` corriendo, ver la sección "Problemas comunes".
+- Puerto **1443** libre en la máquina. Si ya tienes otro SQL Server o el proyecto `coworking-api` corriendo, ver la sección "Problemas comunes".
 
 ## Paso 1: clonar el repositorio
 
@@ -70,7 +70,7 @@ Usa estos datos en SQL Server Management Studio, Azure Data Studio o DBeaver:
 
 | Campo | Valor |
 |---|---|
-| Servidor | `localhost,1433` (o el puerto de `SQL_PORT`) |
+| Servidor | `localhost,1443` (o el puerto de `SQL_PORT`) |
 | Autenticación | SQL Server |
 | Usuario | `sa` |
 | Contraseña | La que escribiste en `.env` |
@@ -100,7 +100,7 @@ Los scripts son re-ejecutables: no duplican filas ni fallan si la base ya existe
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `Bind for 0.0.0.0:1433 failed: port is already allocated` | Otro SQL Server o el contenedor de `coworking-api` usa el puerto. | Detén el otro (`docker ps` para verlo) o cambia `SQL_PORT` en `.env` a otro valor, por ejemplo `1434`. |
+| `Bind for 0.0.0.0:1443 failed: port is already allocated` | Otro SQL Server o el contenedor de `coworking-api` usa el puerto. | Detén el otro (`docker ps` para verlo) o cambia `SQL_PORT` en `.env` a otro valor, por ejemplo `1434`. |
 | `coworking-bbdd-init` termina con error de login | La contraseña de `.env` no coincide con la de la base ya creada. | Escribe la misma contraseña original, o borra los datos con `docker compose down -v` y levanta de nuevo. |
 | `MSSQL_SA_PASSWORD` no está definido | Falta el archivo `.env` o la variable está vacía. | Repite el paso 2. |
 | SQL Server se cierra al arrancar | Poca memoria disponible. | Libera RAM o cierra otras aplicaciones; necesita 2 GB. |
@@ -112,10 +112,10 @@ En `coworking-api/.env`, usa estos valores:
 
 ```
 SQL_SERVER_HOST=localhost
-SQL_SERVER_PORT=1433
+SQL_SERVER_PORT=1443
 SQL_SERVER_DATABASE=CoworkingReservas
 SQL_SERVER_USER=sa
 SQL_SERVER_PASSWORD=<la misma contraseña de este .env>
 ```
 
-No ejecutes los dos `docker compose up` a la vez en la misma máquina, porque ambos usan el puerto 1433. Si quieres tenerlos juntos, cambia `SQL_PORT` en uno de ellos y ajusta `SQL_SERVER_PORT` en la API.
+No ejecutes los dos `docker compose up` a la vez en la misma máquina, porque ambos usan el puerto 1443. Si quieres tenerlos juntos, cambia `SQL_PORT` en uno de ellos y ajusta `SQL_SERVER_PORT` en la API.
