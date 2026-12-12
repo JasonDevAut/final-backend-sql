@@ -26,10 +26,10 @@ El script `01` crea la base de datos si no existe.
 ## Ejecución desde línea de comandos
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P "<password>" -C -i scripts/01_ddl_tablas.sql
-sqlcmd -S localhost,1433 -U sa -P "<password>" -C -i scripts/02_ddl_indices.sql
-sqlcmd -S localhost,1433 -U sa -P "<password>" -C -i scripts/03_ddl_sp_registrar_reserva.sql
-sqlcmd -S localhost,1433 -U sa -P "<password>" -C -i scripts/04_dml_carga_inicial.sql
+sqlcmd -S localhost,1443 -U sa -P "<password>" -C -i scripts/01_ddl_tablas.sql
+sqlcmd -S localhost,1443 -U sa -P "<password>" -C -i scripts/02_ddl_indices.sql
+sqlcmd -S localhost,1443 -U sa -P "<password>" -C -i scripts/03_ddl_sp_registrar_reserva.sql
+sqlcmd -S localhost,1443 -U sa -P "<password>" -C -i scripts/04_dml_carga_inicial.sql
 ```
 
 La contraseña nunca se guarda en el repositorio.
